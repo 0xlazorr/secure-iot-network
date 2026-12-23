@@ -1,0 +1,8 @@
+user node1
+topic write sensors/node1/#
+
+user node2
+topic write sensors/node2/#
+
+user collector
+topic read sensors/#
