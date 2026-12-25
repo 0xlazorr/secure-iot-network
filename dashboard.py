@@ -1,5 +1,7 @@
 """Flask 24-hour sensor telemetry and stale-node alert dashboard."""
 
+import time
+from typing import Callable
 from flask import Flask, render_template_string
 from collector import SensorCollector
 
@@ -28,7 +30,11 @@ TEMPLATE = """<!doctype html>
 </html>"""
 
 
-def create_dashboard(collector: SensorCollector) -> Flask:
+def create_dashboard(
+    collector: SensorCollector,
+    *,
+    clock: Callable[[], float] = time.time,
+) -> Flask:
     app = Flask(__name__)
 
     @app.after_request
@@ -39,10 +45,11 @@ def create_dashboard(collector: SensorCollector) -> Flask:
 
     @app.get("/")
     def home():
+        now = clock()
         return render_template_string(
             TEMPLATE,
-            stale=collector.stale_or_offline_nodes(),
-            series=collector.recent_readings(24.0),
+            stale=collector.stale_or_offline_nodes(now=now),
+            series=collector.recent_readings(24.0, now=now),
         )
 
     return app
